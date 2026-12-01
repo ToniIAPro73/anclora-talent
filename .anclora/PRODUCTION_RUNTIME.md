@@ -120,6 +120,7 @@ LOCAL_DATABASE_SCOPE=local-docker
 MIGRATION_SYSTEM=Drizzle ORM / drizzle-kit
 MIGRATION_STRATEGY=SCHEMA_PUSH
 MIGRATION_DIRECTORY=./src/db/migrations
+MIGRATION_GATE_ADOPTED=false
 MIGRATION_RUNNER=npm run db:push (dotenv -e .env.local -- drizzle-kit push)
 
 DEVELOPMENT_SCHEMA_COMMAND=npm run db:push (dotenv -e .env.local -- drizzle-kit push)
