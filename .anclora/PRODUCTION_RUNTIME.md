@@ -162,20 +162,20 @@ patterns when appropriate.
 ## 5. Storage Contract
 
 ### Public Blob
-STORE_NAME=anclora-talent-container
-STORE_ID=store_uHA5hTGHfhPkujHH
-STORE_REGION=cdg1
-ACCESS=public
-PURPOSE=covers, back covers, chapter images, project assets
-ENV_CONTRACT=BLOB_READ_WRITE_TOKEN
+- STORE_NAME=anclora-talent-container
+- STORE_ID=store_uHA5hTGHfhPkujHH
+- STORE_REGION=cdg1
+- ACCESS=public
+- PURPOSE=covers, back covers, chapter images, project assets
+- ENV_CONTRACT=BLOB_READ_WRITE_TOKEN
 
 ### Private Blob
-STORE_NAME=anclora-talent-source-documents
-STORE_ID=store_gN3uHfHAhFNEiJ7R
-STORE_REGION=iad1
-ACCESS=private
-PURPOSE=original source documents / fixed-PDF (fail-closed document storage)
-ENV_CONTRACT=SOURCE_DOCUMENT_READ_WRITE_TOKEN
+- STORE_NAME=anclora-talent-source-documents
+- STORE_ID=store_gN3uHfHAhFNEiJ7R
+- STORE_REGION=iad1
+- ACCESS=private
+- PURPOSE=original source documents / fixed-PDF (fail-closed document storage)
+- ENV_CONTRACT=SOURCE_DOCUMENT_READ_WRITE_TOKEN
 
 DO_NOT_MERGE_PUBLIC_AND_PRIVATE_STORES=true
 
@@ -234,17 +234,17 @@ resources remain environment-configured.
 
 ## 10. Local Runtime Exceptions
 
-VARIABLE=NEXT_PUBLIC_APP_URL
-CANONICAL_VALUE=https://talent.anclora.com
-TEMPORARY_LOCAL_VALUE=http://localhost:3000
-WHEN_ALLOWED=Only during local development and testing to ensure client browser routing, navigation, and local API calls resolve to localhost without redirecting to production.
-RESTORE_REQUIRED=false
+- VARIABLE=NEXT_PUBLIC_APP_URL
+- CANONICAL_VALUE=https://talent.anclora.com
+- TEMPORARY_LOCAL_VALUE=http://localhost:3000
+- WHEN_ALLOWED=Only during local development and testing to ensure client browser routing, navigation, and local API calls resolve to localhost without redirecting to production.
+- RESTORE_REQUIRED=false
 
-VARIABLE=AUTH_APP_URL
-CANONICAL_VALUE=https://talent.anclora.com
-TEMPORARY_LOCAL_VALUE=http://localhost:3000
-WHEN_ALLOWED=Only when a local authentication callback or password reset flow technically requires redirection to localhost.
-RESTORE_REQUIRED=true
+- VARIABLE=AUTH_APP_URL
+- CANONICAL_VALUE=https://talent.anclora.com
+- TEMPORARY_LOCAL_VALUE=http://localhost:3000
+- WHEN_ALLOWED=Only when a local authentication callback or password reset flow technically requires redirection to localhost.
+- RESTORE_REQUIRED=true
 
 ## QA Contract
 
