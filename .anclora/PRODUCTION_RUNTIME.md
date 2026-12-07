@@ -1,8 +1,6 @@
 # Canonical user review and release protocol — workspace policy v2.2
-AUTO_PUSH_DEVELOPMENT=false
-PROMOTION_PROTOCOL=Commit/push to development when the owner's instruction includes them -> explicit PROMOTE=FULL (authorization lasts for the task and its scope) + exact published development SHA -> one asynchronous full-chain workflow
 
-The owner's instruction to commit and push is enough (D-2026-0064); there is no prior validation step. Promotion is a separate act: only an explicit `PROMOTE=FULL` authorizes the ordered `development` -> `staging` -> `production` -> `main` workflow for the repositories it names, using the exact published `development` SHA, and the authorization lasts for the task and its scope (D-2026-0065). The agent dispatches one full-chain workflow per repository, does not wait for or poll CI/deployment/workflow completion, and does not verify individual target branches. That workflow rejects failed source status and branch divergence, permits pending checks, validates all target branches before writing, and updates all three refs sequentially with fast-forward pushes. Toni reviews the promoted environments.
+Finished and validated work has standing authorization (D-2026-0066): commit, push `development`, wait for CI, promote through `.github/workflows/promote.yml` (`development` -> `staging` -> `production` -> `main`, fast-forward only), verify the effective deployment and `aos sync`. The owner's express restrictions and this repository's own steps in this manifest prevail.
 
 # Anclora Talent — Production Runtime Manifest
 
@@ -10,38 +8,25 @@ PRODUCTION_RUNTIME_MANIFEST_VERSION=2.0
 PROMOTION_REPORT=SINGLE_SUMMARY_AT_END
 PROMOTION_PARALLEL_ACROSS_REPOS=true
 PROMOTION_MULTI_REPO_SCOPE_ALLOWED=true
-PROMOTION_USER_VERIFIES_EACH_BRANCH=true
-PROMOTION_AGENT_PER_HOP_VERIFICATION=false
-PROMOTION_AGENT_POLLS_CI_OR_DEPLOYMENT=false
 PROMOTION_DISPATCH_FULL_CHAIN_ONCE=true
-PROMOTION_DISPATCH_IMMEDIATELY=true
-PROMOTION_AGENT_WAITS_FOR_SOURCE_CI=false
-PROMOTION_WAIT_FOR_WORKFLOW_COMPLETION=false
 PROMOTION_STOP_ON_GATE_FAILURE=true
 PROMOTION_REQUIRES_PRE_STEP_GATES=true
-PROMOTION_AUTHORIZATION_TOKEN=PROMOTE=FULL
 PROMOTION_MECHANISM=.github/workflows/promote.yml
 PROMOTION_FLOW=development->staging->production->main
 PROMOTION_SUPPORTED=true
+PROMOTION_AUTHORIZATION=STANDING
 PROMOTION_REQUIRED_CHECKS=Validate
 PROMOTION_AUTHORIZED_CHECK_APPS=github-actions
 SECRET_COMMIT_FORBIDDEN=true
 SECRET_OUTPUT_FORBIDDEN=true
 PROMOTION_FORCE_PUSH_ALLOWED=false
-PROMOTION_AUTHORIZATION_CLEAR_ON_UNAUTHORIZED_PROMPT=false
-PROMOTION_AUTHORIZATION_CLEAR_ON_NEW_SESSION=true
-PROMOTION_AUTHORIZATION_SCOPE=CURRENT_TASK_OR_CONVERSATION
-AUTO_PROMOTE=false
 TEST_EXECUTION_POLICY=BATCHED
 STOP_WHEN_SUFFICIENT_EVIDENCE=true
 CAVEMAN_GRANULARITY=TASK
 CAVEMAN_MODE_DEFAULT=AUTO
 TOKEN_ECONOMY_POLICY=ADAPTIVE
 QA_MODE_DEFAULT=AUTO
-AUTO_PUSH_WORK_BRANCH=false
-AUTO_COMMIT_AFTER_VALIDATION=false
 DEVELOPMENT_VALIDATION_REQUIRED=true
-STOP_AFTER_DEVELOPMENT_PUSH=true
 PUSH_TARGET=origin/development
 FEATURE_BRANCHES=DISALLOWED
 DEFAULT_BRANCH=development
@@ -257,7 +242,6 @@ QA_MINIMUM_FOR_DATABASE_MIGRATION=FULL
 QA_MINIMUM_FOR_AUTH=FULL
 QA_MINIMUM_FOR_RELEASE_PROMOTION=FULL
 
-
 QA_AUTH_MODEL=DEDICATED_USER
 QA_IS_DEDICATED=true
 QA_IS_REAL_USER=false
@@ -312,9 +296,7 @@ For dedicated human QA: Use designated production test identity. Never use Toni'
 
 WORK_BRANCH=development
 CREATE_FEATURE_BRANCH=false
-EXPLICIT_PROMOTION_ALLOWED=true
 PROMOTION_ORDER=development->staging->production->main
-PROMOTION_OLD_AUTHORIZATION_PERSISTS=false
 
 ```text
 development local
@@ -335,15 +317,7 @@ STOP
 Agents must NOT create feature/fix/task/agent branches unless Toni explicitly
 requests one for the current mission.
 
-Promotion to staging / production / main is not automatic. An explicit current
-user request authorizes a separate promotion operation, subject to the
-workspace Canonical Promotion Policy and this repository's release gates.
-Follow `development -> staging -> production -> main`, preserve the validated
-development commit SHA whenever branch topology allows fast-forward promotion,
-and verify repository, source branch, source SHA, working tree, ancestry,
-conflicts, required checks, and target branch ancestry in the full-chain workflow before any
-promotion write. Stop on any failed gate; never force-push, bypass checks, silently
-overwrite divergence, or infer permanent authorization from an older task.
+Finished and validated work has standing authorization (D-2026-0066): publish, promote (`development` → `staging` → `production` → `main`, via `.github/workflows/promote.yml`, fast-forward only), verify the effective deployment and sync, unless the owner expressly restricts it. Preserve the validated development commit SHA, stop on any failed gate, and never force-push, bypass checks or silently overwrite divergence.
 
 ## 13. Agent Startup Contract
 
@@ -363,7 +337,6 @@ Before executing tasks, the agent must read and apply in order:
 - Do not create temporary feature branches.
 - Do not replace Production env with Development env.
 - Do not delete persistent QA user after testing.
-- Do not automatically promote after development push; `STOP_AFTER_DEVELOPMENT_PUSH=true` is the default stop rule and does not prohibit a separately requested, gated promotion.
 - Do not reset Production DB merely to simplify testing.
 - Do not delete unrelated Production data.
 - Do not expose secrets.
@@ -398,9 +371,7 @@ QA_DELETE_AFTER_TEST=false
 
 WORK_BRANCH=development
 CREATE_FEATURE_BRANCH=false
-EXPLICIT_PROMOTION_ALLOWED=true
 PROMOTION_ORDER=development->staging->production->main
-PROMOTION_OLD_AUTHORIZATION_PERSISTS=false
 ```
 
 <!-- ANCLORA-AOS:START -->

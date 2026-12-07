@@ -109,7 +109,7 @@ Essential operational invariants:
 - **Runtime & DB**: Read [`.anclora/PRODUCTION_RUNTIME.md`](PRODUCTION_RUNTIME.md). Local development connects to the Production database. Do not create development or ephemeral databases.
 - **Migrations**: Schema changes are authorized via `npm run db:push` (`SCHEMA_PUSH` strategy). Confirmations are not required; backward compatibility is preferred.
 - **QA Testing**: Locate, reuse, or create the persistent production QA user. Never delete it after testing.
-- **Git Flow**: Work directly on `development`. Do not create feature branches by default. Keep changes local until Toni explicitly validates them in the development environment; only then commit and push to `origin/development`. Wait for Toni to review Preview. The exact `PROMOTE=FULL` token then authorizes one asynchronous full-chain workflow. Do not wait for or poll workflow/CI/deployment completion or verify branches hop by hop.
+- **Git Flow**: Work directly on `development`. Do not create feature branches by default. Finished and validated work has standing authorization (D-2026-0066): publish, promote (`development` → `staging` → `production` → `main`, via `.github/workflows/promote.yml`, fast-forward only), verify the effective deployment and sync, unless the owner expressly restricts it.
 - **Governance**: Elevation to AOS is required for multi-repo or constitutional changes.
 
 ## 9. Machine-Readable Bootstrap
