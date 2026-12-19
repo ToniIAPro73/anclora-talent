@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, LogOut, Settings, UserCircle } from 'lucide-react';
+import { ChevronDown, LogOut, Settings, ShieldCheck, UserCircle } from 'lucide-react';
 import { useUiPreferences } from '@/components/providers/UiPreferencesProvider';
 import { resolveLocaleMessages } from '@/lib/i18n/messages';
 
@@ -11,7 +11,7 @@ export type UserMenuUser = {
   email: string;
 };
 
-export function UserMenu({ user }: { user: UserMenuUser }) {
+export function UserMenu({ user, canLinkIdentity = false }: { user: UserMenuUser; canLinkIdentity?: boolean }) {
   const router = useRouter();
   const { locale } = useUiPreferences();
   const messages = resolveLocaleMessages(locale).shell;
@@ -37,11 +37,19 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
+    let identityLogoutUrl: string | null = null;
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      const body = (await response.json().catch(() => null)) as { identityLogoutUrl?: string } | null;
+      identityLogoutUrl = body?.identityLogoutUrl ?? null;
     } finally {
-      router.replace('/sign-in');
-      router.refresh();
+      if (identityLogoutUrl) {
+        // Centralized logout: end the Anclora Identity session too; Identity returns to the origin root.
+        window.location.assign(identityLogoutUrl);
+      } else {
+        router.replace('/sign-in');
+        router.refresh();
+      }
     }
   };
 
@@ -79,6 +87,9 @@ export function UserMenu({ user }: { user: UserMenuUser }) {
           <div className="user-menu-panel__options" aria-label={messages.userMenuLabel}>
             <button type="button" role="menuitem" disabled className="user-menu-panel__option"><UserCircle size={20} aria-hidden="true" /><span>{messages.userMenuProfile}</span><small>{messages.userMenuUnavailable}</small></button>
             <button type="button" role="menuitem" disabled className="user-menu-panel__option"><Settings size={20} aria-hidden="true" /><span>{messages.userMenuSettings}</span><small>{messages.userMenuUnavailable}</small></button>
+            {canLinkIdentity ? (
+              <a role="menuitem" href="/api/auth/anclora-identity/login?intent=link" className="user-menu-panel__option" data-testid="identity-link"><ShieldCheck size={20} aria-hidden="true" /><span>{messages.userMenuLinkIdentity}</span></a>
+            ) : null}
           </div>
           <button
             type="button"

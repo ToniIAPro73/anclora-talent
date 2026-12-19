@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Github, Mail } from 'lucide-react';
+import { Eye, EyeOff, Github, Mail, ShieldCheck } from 'lucide-react';
+import { StatusFlag } from '@/components/ui/StatusFlag';
 import { useUiPreferences } from '@/components/providers/UiPreferencesProvider';
 import { resolveLocaleMessages } from '@/lib/i18n/messages';
 import { TALENT_BRAND } from '@/lib/talent-brand';
@@ -14,8 +15,15 @@ export type OAuthAvailability = {
   github: boolean;
 };
 
+export type IdentityLoginProps = {
+  errorCode?: string | null;
+  registerUrl: string;
+  recoverUrl: string;
+};
+
 type LoginPageContentProps = {
   oauthAvailability?: OAuthAvailability;
+  identity?: IdentityLoginProps;
 };
 
 const DEFAULT_OAUTH_AVAILABILITY: OAuthAvailability = { google: false, github: false };
@@ -24,6 +32,7 @@ const OAUTH_FEEDBACK_PATTERN = /^(google|github)_(cancelled|invalid_state|error)
 
 export function LoginPageContent({
   oauthAvailability = DEFAULT_OAUTH_AVAILABILITY,
+  identity,
 }: LoginPageContentProps) {
   const router = useRouter();
   const { locale } = useUiPreferences();
@@ -51,6 +60,11 @@ export function LoginPageContent({
     return template.replace('{provider}', providerName);
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isIdentityLoading, setIsIdentityLoading] = useState(false);
+  const identityErrors = t.identityErrors as Record<string, string>;
+  const identityError = identity?.errorCode
+    ? (identityErrors[identity.errorCode] ?? identityErrors.unavailable)
+    : null;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -100,6 +114,46 @@ export function LoginPageContent({
             <div className="talent-auth-divider mx-auto mb-1.5 h-px w-[50px]" />
             <h1 className="text-sm font-bold">{TALENT_BRAND.name}</h1>
           </header>
+
+          {identity ? (
+            <div className="space-y-3 pb-3">
+              <div className="ac-status-flag-anchor">
+                <a
+                  href="/api/auth/anclora-identity/login"
+                  onClick={() => setIsIdentityLoading(true)}
+                  aria-busy={isIdentityLoading}
+                  data-testid="identity-continue"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-10 text-sm font-semibold text-slate-950 no-underline hover:bg-amber-300"
+                >
+                  <ShieldCheck size={20} aria-hidden="true" />
+                  {isIdentityLoading ? t.identityConnecting : t.identityContinue}
+                </a>
+                {identityError ? (
+                  <StatusFlag testId="identity-flag" title={t.identityNoticeTitle} message={identityError} />
+                ) : null}
+              </div>
+              <nav aria-label="Anclora Identity" className="space-y-1 text-center text-xs text-[var(--text-secondary)]">
+                <p>
+                  {t.identityNoAccount}{' '}
+                  <a className="talent-auth-link font-semibold underline underline-offset-2" href={identity.registerUrl}>
+                    {t.identityRegister}
+                  </a>
+                </p>
+                <p>
+                  <a className="talent-auth-link font-semibold underline underline-offset-2" href={identity.recoverUrl}>
+                    {t.forgotPassword}
+                  </a>
+                </p>
+              </nav>
+              <div className="flex items-center gap-3">
+                <div className="talent-auth-separator-line h-px flex-1" />
+                <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]">
+                  {t.localAccess}
+                </span>
+                <div className="talent-auth-separator-line h-px flex-1" />
+              </div>
+            </div>
+          ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-2.5" aria-label="Login form">
             <div className="space-y-1">
@@ -184,12 +238,16 @@ export function LoginPageContent({
             </button>
           </form>
 
+          {identity ? null : (
           <div className="mt-1.5 text-center">
             <Link href="/forgot-password" className="talent-auth-link text-xs">
               {t.forgotPassword}
             </Link>
           </div>
+          )}
 
+          {identity ? null : (
+          <>
           <div className="talent-auth-box mt-1.5 rounded-2xl px-4 py-2 text-center">
             <p className="text-xs text-[var(--text-secondary)]">
               {t.noAccount}{' '}
@@ -244,6 +302,9 @@ export function LoginPageContent({
               </button>
             </div>
           </div>
+
+          </>
+          )}
 
           <p className="mt-2 text-center text-[11px] leading-relaxed text-[var(--text-tertiary)]">
             {t.legalPrefix}{' '}

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
+import { getCurrentUser } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
 import {
   getIdentityConfig,
@@ -25,11 +26,21 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL('/sign-in?identity_error=unavailable', request.url));
   }
 
+  // Explicit linking is only possible from an authenticated local session; the user id is bound into the signed state.
+  let linkUserId: string | undefined;
+  if (new URL(request.url).searchParams.get('intent') === 'link') {
+    const current = await getCurrentUser();
+    if (!current) {
+      return NextResponse.redirect(new URL('/sign-in?identity_error=link_session', request.url));
+    }
+    linkUserId = current.id;
+  }
+
   const state = randomBytes(24).toString('base64url');
   const nonce = randomBytes(24).toString('base64url');
   const { verifier, challenge } = pkcePair();
   const signed = signOidcState(
-    { state, nonce, verifier, exp: Date.now() + IDENTITY_STATE_TTL_SECONDS * 1000 },
+    { state, nonce, verifier, linkUserId, exp: Date.now() + IDENTITY_STATE_TTL_SECONDS * 1000 },
     config.stateSecret,
   );
 
@@ -51,7 +62,7 @@ export async function GET(request: Request) {
   authUrl.searchParams.set('nonce', nonce);
   authUrl.searchParams.set('code_challenge', challenge);
   authUrl.searchParams.set('code_challenge_method', 'S256');
-  if (new URL(request.url).searchParams.get('prompt') === 'login') {
+  if (linkUserId || new URL(request.url).searchParams.get('prompt') === 'login') {
     authUrl.searchParams.set('prompt', 'login');
   }
   return NextResponse.redirect(authUrl);

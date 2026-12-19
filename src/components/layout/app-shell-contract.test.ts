@@ -24,7 +24,7 @@ describe('app shell v3 contract', () => {
     expect(appShell).not.toContain('/dashboard?focus=new-project');
     expect(appShell).toContain('<GlobalLanguageControl />');
     expect(appShell).toContain('<GlobalThemeControl />');
-    expect(appShell).toContain('<UserMenu user={user} />');
+    expect(appShell).toContain('<UserMenu user={user} canLinkIdentity={canLinkIdentity} />');
   });
 
   test('removes secondary and mobile navigation from the global masthead', () => {
@@ -33,7 +33,7 @@ describe('app shell v3 contract', () => {
   });
 
   test('keeps user menu and removes editor preferences from shell', () => {
-    expect(appShell).toContain('<UserMenu user={user} />');
+    expect(appShell).toContain('<UserMenu user={user} canLinkIdentity={canLinkIdentity} />');
     expect(appShell).not.toContain('EditorPreferencesSidebar');
     expect(
       existsSync(

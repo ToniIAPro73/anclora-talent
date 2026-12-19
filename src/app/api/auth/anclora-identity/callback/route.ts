@@ -1,7 +1,10 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth/guards';
 import {
   ExternalIdentityEmailConflictError,
+  ExternalIdentityLinkConflictError,
+  linkExternalIdentityToUser,
   loginWithExternalIdentity,
 } from '@/lib/auth/oauth/identity';
 import { createSession, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from '@/lib/auth/session';
@@ -107,6 +110,29 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL('/sign-in?identity_error=retry', request.url));
     }
 
+    if (typeof parsedState.linkUserId === 'string') {
+      // Explicit link: the current local session must still be the one that started the flow.
+      const current = await getCurrentUser();
+      if (!current || current.id !== parsedState.linkUserId) {
+        return NextResponse.redirect(new URL('/sign-in?identity_error=link_session', request.url));
+      }
+      await linkExternalIdentityToUser(current.id, {
+        provider: 'anclora-identity',
+        providerAccountId: `${config.issuer}|${info.sub}`,
+        email: info.email,
+        fullName: info.name,
+      });
+      const linked = NextResponse.redirect(new URL('/dashboard', request.url));
+      linked.cookies.set(AUTH_METHOD_COOKIE, 'identity', {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
+      });
+      return linked;
+    }
+
     const user = await loginWithExternalIdentity({
       provider: 'anclora-identity',
       providerAccountId: `${config.issuer}|${info.sub}`,
@@ -131,6 +157,9 @@ export async function GET(request: Request) {
   } catch (error) {
     if (error instanceof ExternalIdentityEmailConflictError) {
       return NextResponse.redirect(new URL('/sign-in?identity_error=email_in_use', request.url));
+    }
+    if (error instanceof ExternalIdentityLinkConflictError) {
+      return NextResponse.redirect(new URL('/dashboard?identity_error=link_conflict', request.url));
     }
     return NextResponse.redirect(new URL('/sign-in?identity_error=unavailable', request.url));
   }

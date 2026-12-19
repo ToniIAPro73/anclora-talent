@@ -17,6 +17,7 @@
    which Lightning CSS rejects. Import the hoisted local copy instead
    (identical tokens; see the shim header). */
 @import "./styles/anclora-core-tokens.css";
+@import "./styles/status-flag.css";
 @import "@anclora/design-system/tokens/semantic.css";
 @import "@anclora/design-system/taxonomy/tier.css";
 @import "@anclora/design-system/taxonomy/domain.css";

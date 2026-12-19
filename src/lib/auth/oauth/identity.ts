@@ -59,6 +59,38 @@ async function linkOAuthIdentity(
   });
 }
 
+export class ExternalIdentityLinkConflictError extends Error {
+  constructor() {
+    super('This external identity is already linked to another user.');
+    this.name = 'ExternalIdentityLinkConflictError';
+  }
+}
+
+export async function hasAncloraIdentityLink(userId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ id: oauthIdentities.userId })
+    .from(oauthIdentities)
+    .where(and(eq(oauthIdentities.userId, userId), eq(oauthIdentities.provider, 'anclora-identity')))
+    .limit(1);
+  return Boolean(row);
+}
+
+/**
+ * Explicit link, only from an authenticated local session: attaches the verified identity to `userId`.
+ * Never matches by email. A subject already linked to a different user is refused.
+ */
+export async function linkExternalIdentityToUser(
+  userId: string,
+  identity: ExternalIdentityInput,
+): Promise<void> {
+  const linked = await findUserByOAuthIdentity(identity.provider, identity.providerAccountId);
+  if (linked) {
+    if (linked.id !== userId) throw new ExternalIdentityLinkConflictError();
+    return;
+  }
+  await linkOAuthIdentity(userId, { ...identity, email: normalizeEmail(identity.email) });
+}
+
 /**
  * Resolves a verified external OAuth / Anclora Identity to a local user:
  *

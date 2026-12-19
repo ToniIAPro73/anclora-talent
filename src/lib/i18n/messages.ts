@@ -31,6 +31,7 @@ export type AppMessages = {
     userMenuSettings: string;
     userMenuUnavailable: string;
     signOut: string;
+    userMenuLinkIdentity: string;
     signingOut: string;
   };
   auth: {
@@ -70,6 +71,13 @@ export type AppMessages = {
     google: string;
     github: string;
     socialComingSoon: string;
+    identityContinue: string;
+    identityConnecting: string;
+    identityNoticeTitle: string;
+    identityNoAccount: string;
+    identityRegister: string;
+    localAccess: string;
+    identityErrors: Record<'email_in_use' | 'email_unverified' | 'retry' | 'exchange' | 'unavailable' | 'link_conflict' | 'link_session', string>;
     oauthCancelled: string;
     oauthInvalidState: string;
     oauthError: string;
@@ -1904,6 +1912,7 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       userMenuSettings: 'Configuración',
       userMenuUnavailable: 'Próximamente',
       signOut: 'Cerrar sesión',
+      userMenuLinkIdentity: 'Vincular Anclora Identity',
       signingOut: 'Cerrando sesión…',
     },
     auth: {
@@ -1945,6 +1954,21 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       google: 'Google',
       github: 'GitHub',
       socialComingSoon: 'Próximamente',
+      identityContinue: 'Continuar con Anclora Identity',
+      identityConnecting: 'Conectando…',
+      identityNoticeTitle: 'Aviso de Anclora Identity',
+      identityNoAccount: '¿Aún no tienes cuenta?',
+      identityRegister: 'Crear cuenta',
+      localAccess: 'Acceso local',
+      identityErrors: {
+        email_in_use: 'Ya existe una cuenta local con ese correo. Por seguridad no se vincula sola: entra con tu acceso local y vincula Anclora Identity desde el menú de usuario.',
+        email_unverified: 'Verifica tu correo en Anclora Identity antes de acceder.',
+        retry: 'La sesión de autenticación caducó o no es válida. Inténtalo de nuevo.',
+        exchange: 'No se pudo completar el intercambio con Anclora Identity.',
+        unavailable: 'Anclora Identity no está disponible en este momento.',
+        link_conflict: 'Esa cuenta de Anclora Identity ya está vinculada a otro usuario de Talent.',
+        link_session: 'Inicia sesión en Talent antes de vincular Anclora Identity.',
+      },
       oauthCancelled: 'Has cancelado el acceso mediante {provider}.',
       oauthInvalidState: 'La solicitud de acceso mediante {provider} ha caducado o no es válida.',
       oauthError: 'No se ha podido completar el acceso mediante {provider}.',
@@ -4001,6 +4025,7 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       userMenuSettings: 'Settings',
       userMenuUnavailable: 'Coming soon',
       signOut: 'Sign out',
+      userMenuLinkIdentity: 'Link Anclora Identity',
       signingOut: 'Signing out…',
     },
     auth: {
@@ -4042,6 +4067,21 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       google: 'Google',
       github: 'GitHub',
       socialComingSoon: 'Coming soon',
+      identityContinue: 'Continue with Anclora Identity',
+      identityConnecting: 'Connecting…',
+      identityNoticeTitle: 'Anclora Identity notice',
+      identityNoAccount: "Don't have an account yet?",
+      identityRegister: 'Create account',
+      localAccess: 'Local access',
+      identityErrors: {
+        email_in_use: 'A local account with that email already exists. For security it is not linked automatically: sign in with your local access and link Anclora Identity from the user menu.',
+        email_unverified: 'Verify your email in Anclora Identity before signing in.',
+        retry: 'The authentication session expired or is invalid. Please try again.',
+        exchange: 'Could not complete the exchange with Anclora Identity.',
+        unavailable: 'Anclora Identity is not available right now.',
+        link_conflict: 'That Anclora Identity account is already linked to another Talent user.',
+        link_session: 'Sign in to Talent before linking Anclora Identity.',
+      },
       oauthCancelled: 'You cancelled signing in with {provider}.',
       oauthInvalidState: 'The sign-in request with {provider} has expired or is not valid.',
       oauthError: 'Could not complete signing in with {provider}.',
