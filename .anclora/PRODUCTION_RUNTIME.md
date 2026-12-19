@@ -376,10 +376,10 @@ PROMOTION_ORDER=development->staging->production->main
 
 ## Anclora Identity (Pattern A, D-2026-0067)
 
-- Sign-in with `ANCLORA_IDENTITY_ENABLED=true`: «Continuar con Anclora Identity» first, local access kept below (existing local users keep their projects); incidents appear as `StatusFlag`; local sign-up redirects to Identity registration.
+- Sign-in with `ANCLORA_IDENTITY_ENABLED=true`: «Continuar con Anclora Identity» first, local access kept below (existing local users keep their projects); incidents appear as `StatusFlag`; `/sign-up` redirects to `/sign-in` (Identity has no public sign-up for Talent; a person with an Identity account gets a local account on first Identity login).
 - An Identity email that matches a local account is never linked automatically (`email_in_use`): the user signs in locally and links from the user menu («Vincular Anclora Identity», `/api/auth/anclora-identity/login?intent=link`, bound to the session user). A subject linked to another user is refused.
 - Sign-out ends the local session and Identity's (`identityLogoutUrl` from `/api/auth/logout`).
-- Production E2E with an Identity QA account is **blocked** (2026-12-19): no dedicated Talent QA identity exists in Identity (no reachable mailbox) and `e2e.auth@anclora-talent.test` is absent from the production database (login 401). Do not create access by SQL or reuse another product's QA identity; provision a dedicated one first.
+- Production QA (2026-12-19): dedicated Identity QA identities `tonipmi.test+talent-a|b@gmail.com` provisioned with `anclora-identity/qa/provision.ts` (registry key `TALENT`, credentials only in `~/.config/anclora/qa-identity.env`, 0600). Regression: `cd ../anclora-identity && node qa/verify.mjs --app TALENT` (sign-in, first-login local account, synthetic project persistence, A/B isolation, central sign-out). Never delete these accounts or their synthetic projects (`QA Talent A|B persistent`).
 
 <!-- ANCLORA-AOS:START -->
 ANCLORA_AOS_AUTHORITY=anclora-governance

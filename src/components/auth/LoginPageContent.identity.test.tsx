@@ -16,7 +16,7 @@ import { resolveLocaleMessages } from '@/lib/i18n/messages';
 import { LoginPageContent } from './LoginPageContent';
 
 const copy = resolveLocaleMessages('es').auth;
-const identity = { registerUrl: 'https://id.test/register/anclora-talent', recoverUrl: 'https://id.test/password/recover' };
+const identity = { recoverUrl: 'https://id.test/password/recover' };
 
 describe('LoginPageContent with Anclora Identity', () => {
   test('offers Identity first, keeps local access, brand logo and no inline error block', () => {
@@ -27,7 +27,8 @@ describe('LoginPageContent with Anclora Identity', () => {
     expect(screen.getAllByText(copy.identityErrors.email_in_use).length).toBeGreaterThan(0);
     expect(screen.getByTestId('identity-flag')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByText(copy.identityRegister).getAttribute('href')).toBe(identity.registerUrl);
+    // Identity has no public sign-up for Talent: no dead "create account" link is offered.
+    expect(screen.queryByText(copy.identityRegister)).toBeNull();
   });
 
   test('without Identity there is no Identity button or flag', () => {

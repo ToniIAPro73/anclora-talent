@@ -17,7 +17,7 @@ export type OAuthAvailability = {
 
 export type IdentityLoginProps = {
   errorCode?: string | null;
-  registerUrl: string;
+  registerUrl?: string;
   recoverUrl: string;
 };
 
@@ -133,12 +133,14 @@ export function LoginPageContent({
                 ) : null}
               </div>
               <nav aria-label="Anclora Identity" className="space-y-1 text-center text-xs text-[var(--text-secondary)]">
-                <p>
-                  {t.identityNoAccount}{' '}
-                  <a className="talent-auth-link font-semibold underline underline-offset-2" href={identity.registerUrl}>
-                    {t.identityRegister}
-                  </a>
-                </p>
+                {identity.registerUrl ? (
+                  <p>
+                    {t.identityNoAccount}{' '}
+                    <a className="talent-auth-link font-semibold underline underline-offset-2" href={identity.registerUrl}>
+                      {t.identityRegister}
+                    </a>
+                  </p>
+                ) : null}
                 <p>
                   <a className="talent-auth-link font-semibold underline underline-offset-2" href={identity.recoverUrl}>
                     {t.forgotPassword}
