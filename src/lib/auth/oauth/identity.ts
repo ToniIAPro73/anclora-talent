@@ -6,8 +6,17 @@ import { normalizeEmail } from '../password';
 import { createUser, findUserByEmail } from '../users';
 import type { OAuthProvider } from './providers';
 
+export type ExternalIdentityProvider = OAuthProvider | 'anclora-identity';
+
+export class ExternalIdentityEmailConflictError extends Error {
+  constructor() {
+    super('An account with this email already exists and must be linked explicitly.');
+    this.name = 'ExternalIdentityEmailConflictError';
+  }
+}
+
 export type ExternalIdentityInput = {
-  provider: OAuthProvider;
+  provider: ExternalIdentityProvider;
   providerAccountId: string;
   email: string;
   fullName?: string;
@@ -20,7 +29,7 @@ export type AuthenticatedUser = {
 };
 
 async function findUserByOAuthIdentity(
-  provider: OAuthProvider,
+  provider: ExternalIdentityProvider,
   providerAccountId: string,
 ): Promise<AuthenticatedUser | null> {
   const [row] = await getDb()
@@ -51,11 +60,11 @@ async function linkOAuthIdentity(
 }
 
 /**
- * Resolves a verified external OAuth identity to a local user:
+ * Resolves a verified external OAuth / Anclora Identity to a local user:
  *
- * 1. Identity already linked → return the linked user.
- * 2. No identity, but a user exists with the same (verified) email →
- *    link the external identity to that user.
+ * 1. Identity already linked by (provider, providerAccountId) → return the linked user.
+ * 2. No link, but a local user already exists with that email → reject instead of
+ *    auto-linking by email match (prevents account takeover; linking must be explicit).
  * 3. Neither → register a new passwordless user and link the identity.
  *
  * The caller is responsible for creating the session afterwards.
@@ -72,8 +81,7 @@ export async function loginWithExternalIdentity(
 
   const existingUser = await findUserByEmail(email);
   if (existingUser) {
-    await linkOAuthIdentity(existingUser.id, { ...identity, email });
-    return { id: existingUser.id, email: existingUser.email, fullName: existingUser.fullName };
+    throw new ExternalIdentityEmailConflictError();
   }
 
   const fullName = identity.fullName?.trim() || email;

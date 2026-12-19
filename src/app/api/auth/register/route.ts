@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isAncloraIdentityEnabled } from '@/lib/anclora-identity/oidc';
 import {
   hashPassword,
   isValidEmail,
@@ -9,6 +10,13 @@ import { createSession, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from '@/li
 import { createUser, EmailAlreadyInUseError, findUserByEmail } from '@/lib/auth/users';
 
 export async function POST(request: NextRequest) {
+  if (isAncloraIdentityEnabled()) {
+    return NextResponse.json(
+      { error: 'USE_ANCLORA_IDENTITY' },
+      { status: 403 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

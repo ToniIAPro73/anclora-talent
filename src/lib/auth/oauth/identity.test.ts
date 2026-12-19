@@ -46,7 +46,7 @@ describe('loginWithExternalIdentity', () => {
     expect(insertMock).not.toHaveBeenCalled();
   });
 
-  test('links the identity to an existing user with the same verified email', async () => {
+  test('rejects auto-linking when an existing user already has the same email', async () => {
     limitMock.mockResolvedValue([]);
     findUserByEmailMock.mockResolvedValue({
       id: 'user-9',
@@ -55,18 +55,14 @@ describe('loginWithExternalIdentity', () => {
       passwordHash: 'bcrypt-hash',
     });
 
-    const { loginWithExternalIdentity } = await import('./identity');
-    const user = await loginWithExternalIdentity(GOOGLE_IDENTITY);
+    const { ExternalIdentityEmailConflictError, loginWithExternalIdentity } = await import('./identity');
+    await expect(loginWithExternalIdentity(GOOGLE_IDENTITY)).rejects.toBeInstanceOf(
+      ExternalIdentityEmailConflictError,
+    );
 
     expect(findUserByEmailMock).toHaveBeenCalledWith('user@example.com');
     expect(createUserMock).not.toHaveBeenCalled();
-    expect(insertValuesMock).toHaveBeenCalledWith({
-      userId: 'user-9',
-      provider: 'google',
-      providerAccountId: 'google-user-1',
-      email: 'user@example.com',
-    });
-    expect(user).toEqual({ id: 'user-9', email: 'user@example.com', fullName: 'Existing User' });
+    expect(insertMock).not.toHaveBeenCalled();
   });
 
   test('registers a passwordless user when neither identity nor email exist', async () => {
