@@ -22,6 +22,7 @@ export default async function SignInPage({
       oauthAvailability={oauthAvailability}
       identity={{
         errorCode: params.identity_error ?? null,
+        registerUrl: `${issuer}/register/${encodeURIComponent(clientId)}`,
         recoverUrl: `${issuer}/password/recover?client_id=${encodeURIComponent(clientId)}`,
       }}
     />

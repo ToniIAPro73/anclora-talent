@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Github, Mail, ShieldCheck } from 'lucide-react';
 import { StatusFlag } from '@/components/ui/StatusFlag';
+import { GlobalLanguageControl } from '@/components/layout/GlobalLanguageControl';
+import { GlobalThemeControl } from '@/components/layout/GlobalThemeControl';
 import { useUiPreferences } from '@/components/providers/UiPreferencesProvider';
 import { resolveLocaleMessages } from '@/lib/i18n/messages';
 import { TALENT_BRAND } from '@/lib/talent-brand';
@@ -98,6 +100,12 @@ export function LoginPageContent({
         <div className="absolute left-[12%] top-[10%] h-28 w-28 rounded-full bg-[var(--accent-glow)] blur-3xl" />
         <div className="absolute bottom-[12%] right-[10%] h-36 w-36 rounded-full bg-[var(--accent-glow)] blur-3xl" />
         <div className="absolute left-[50%] top-[55%] h-24 w-24 rounded-full bg-[var(--accent-soft)] blur-2xl" />
+      </div>
+
+      {/* ANCLORA_AUTH_LOGIN_SCREEN_CONTRACT: exactly two compact icon controls, theme and language. */}
+      <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+        <GlobalLanguageControl />
+        <GlobalThemeControl />
       </div>
 
       <div className="relative w-full max-w-[460px]">
