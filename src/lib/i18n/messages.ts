@@ -31,8 +31,34 @@ export type AppMessages = {
     userMenuSettings: string;
     userMenuUnavailable: string;
     signOut: string;
-    userMenuLinkIdentity: string;
     signingOut: string;
+  };
+  settings: {
+    eyebrow: string;
+    title: string;
+    accessMethodsTitle: string;
+    accessMethodsDescription: string;
+    identityLabel: string;
+    identityLinked: string;
+    identityNotLinked: string;
+    linkedAs: string;
+    linkButton: string;
+    linking: string;
+    unlinkButton: string;
+    unlinking: string;
+    unlinkConfirm: string;
+    unavailable: string;
+    passwordLabel: string;
+    passwordSet: string;
+    passwordNotSet: string;
+    passwordHint: string;
+    setPasswordLink: string;
+    lastMethodTitle: string;
+    lastMethod: string;
+    linkedOk: string;
+    unlinkedOk: string;
+    errorTitle: string;
+    errors: { link_conflict: string; unlink: string; load: string };
   };
   auth: {
     email: string;
@@ -1912,8 +1938,38 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       userMenuSettings: 'Configuración',
       userMenuUnavailable: 'Próximamente',
       signOut: 'Cerrar sesión',
-      userMenuLinkIdentity: 'Vincular Anclora Identity',
       signingOut: 'Cerrando sesión…',
+    },
+    settings: {
+      eyebrow: 'CONFIGURACIÓN',
+      title: 'Configuración de la cuenta',
+      accessMethodsTitle: 'Métodos de acceso',
+      accessMethodsDescription: 'Elige cómo entras en Talent. Tus proyectos pertenecen a tu cuenta y no cambian al vincular o desvincular un método.',
+      identityLabel: 'Anclora Identity',
+      identityLinked: 'Vinculado',
+      identityNotLinked: 'No vinculado',
+      linkedAs: 'Vinculado como',
+      linkButton: 'Vincular Anclora Identity',
+      linking: 'Conectando…',
+      unlinkButton: 'Desvincular',
+      unlinking: 'Desvinculando…',
+      unlinkConfirm: '¿Desvincular Anclora Identity de esta cuenta? Seguirás entrando con tu contraseña local.',
+      unavailable: 'Anclora Identity no está disponible en este entorno.',
+      passwordLabel: 'Contraseña local',
+      passwordSet: 'Establecida',
+      passwordNotSet: 'No establecida',
+      passwordHint: 'Tu cuenta no tiene contraseña: Anclora Identity es tu único método de acceso.',
+      setPasswordLink: 'Establecer contraseña por correo',
+      lastMethodTitle: 'Último método de acceso',
+      lastMethod: 'No puedes desvincular Anclora Identity porque es tu único método de acceso. Establece primero una contraseña local.',
+      linkedOk: 'Anclora Identity vinculado a tu cuenta.',
+      unlinkedOk: 'Anclora Identity desvinculado.',
+      errorTitle: 'Aviso de acceso',
+      errors: {
+        link_conflict: 'Esa cuenta de Anclora Identity ya está vinculada a otro usuario de Talent.',
+        unlink: 'No se pudo completar la operación. Inténtalo de nuevo.',
+        load: 'No se pudo cargar el estado de tus métodos de acceso.',
+      },
     },
     auth: {
       email: 'Email',
@@ -1961,7 +2017,7 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       identityRegister: 'Crear cuenta',
       localAccess: 'Acceso local',
       identityErrors: {
-        email_in_use: 'Ya existe una cuenta local con ese correo. Por seguridad no se vincula sola: entra con tu acceso local y vincula Anclora Identity desde el menú de usuario.',
+        email_in_use: 'Ya existe una cuenta local con ese correo. Por seguridad no se vincula sola: entra con tu acceso local y vincula Anclora Identity desde Configuración → Métodos de acceso.',
         email_unverified: 'Verifica tu correo en Anclora Identity antes de acceder.',
         retry: 'La sesión de autenticación caducó o no es válida. Inténtalo de nuevo.',
         exchange: 'No se pudo completar el intercambio con Anclora Identity.',
@@ -4025,8 +4081,38 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       userMenuSettings: 'Settings',
       userMenuUnavailable: 'Coming soon',
       signOut: 'Sign out',
-      userMenuLinkIdentity: 'Link Anclora Identity',
       signingOut: 'Signing out…',
+    },
+    settings: {
+      eyebrow: 'SETTINGS',
+      title: 'Account settings',
+      accessMethodsTitle: 'Access methods',
+      accessMethodsDescription: 'Choose how you sign in to Talent. Your projects belong to your account and do not change when you link or unlink a method.',
+      identityLabel: 'Anclora Identity',
+      identityLinked: 'Linked',
+      identityNotLinked: 'Not linked',
+      linkedAs: 'Linked as',
+      linkButton: 'Link Anclora Identity',
+      linking: 'Connecting…',
+      unlinkButton: 'Unlink',
+      unlinking: 'Unlinking…',
+      unlinkConfirm: 'Unlink Anclora Identity from this account? You will keep signing in with your local password.',
+      unavailable: 'Anclora Identity is not available in this environment.',
+      passwordLabel: 'Local password',
+      passwordSet: 'Set',
+      passwordNotSet: 'Not set',
+      passwordHint: 'Your account has no password: Anclora Identity is your only access method.',
+      setPasswordLink: 'Set a password by e-mail',
+      lastMethodTitle: 'Last access method',
+      lastMethod: 'You cannot unlink Anclora Identity because it is your only access method. Set a local password first.',
+      linkedOk: 'Anclora Identity linked to your account.',
+      unlinkedOk: 'Anclora Identity unlinked.',
+      errorTitle: 'Access notice',
+      errors: {
+        link_conflict: 'That Anclora Identity account is already linked to another Talent user.',
+        unlink: 'The operation could not be completed. Please try again.',
+        load: 'Could not load the state of your access methods.',
+      },
     },
     auth: {
       email: 'Email',
@@ -4074,7 +4160,7 @@ export const appMessages: Record<UiLocale, AppMessages> = {
       identityRegister: 'Create account',
       localAccess: 'Local access',
       identityErrors: {
-        email_in_use: 'A local account with that email already exists. For security it is not linked automatically: sign in with your local access and link Anclora Identity from the user menu.',
+        email_in_use: 'A local account with that email already exists. For security it is not linked automatically: sign in with your local access and link Anclora Identity from Settings → Access methods.',
         email_unverified: 'Verify your email in Anclora Identity before signing in.',
         retry: 'The authentication session expired or is invalid. Please try again.',
         exchange: 'Could not complete the exchange with Anclora Identity.',

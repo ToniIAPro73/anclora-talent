@@ -14,11 +14,9 @@ import { LegalFooter } from '@/components/legal/LegalFooter';
 
 export function AppShell({
   user,
-  canLinkIdentity = false,
   children,
 }: {
   user: Pick<SessionUser, 'fullName' | 'email'>;
-  canLinkIdentity?: boolean;
   children: React.ReactNode;
 }) {
   const { locale } = useUiPreferences();
@@ -47,7 +45,7 @@ export function AppShell({
                 <GlobalLanguageControl />
                 <GlobalThemeControl />
               </div>
-              <UserMenu user={user} canLinkIdentity={canLinkIdentity} />
+              <UserMenu user={user} />
             </div>
           </header>
 

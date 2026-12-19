@@ -122,7 +122,7 @@ export async function GET(request: Request) {
         email: info.email,
         fullName: info.name,
       });
-      const linked = NextResponse.redirect(new URL('/dashboard', request.url));
+      const linked = NextResponse.redirect(new URL('/settings?identity=linked', request.url));
       linked.cookies.set(AUTH_METHOD_COOKIE, 'identity', {
         httpOnly: true,
         sameSite: 'lax',
@@ -159,7 +159,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL('/sign-in?identity_error=email_in_use', request.url));
     }
     if (error instanceof ExternalIdentityLinkConflictError) {
-      return NextResponse.redirect(new URL('/dashboard?identity_error=link_conflict', request.url));
+      return NextResponse.redirect(new URL('/settings?identity_error=link_conflict', request.url));
     }
     return NextResponse.redirect(new URL('/sign-in?identity_error=unavailable', request.url));
   }

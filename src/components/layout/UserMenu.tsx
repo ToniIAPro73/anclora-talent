@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, LogOut, Settings, ShieldCheck, UserCircle } from 'lucide-react';
+import { ChevronDown, LogOut, Settings, UserCircle } from 'lucide-react';
 import { useUiPreferences } from '@/components/providers/UiPreferencesProvider';
 import { resolveLocaleMessages } from '@/lib/i18n/messages';
 
@@ -11,7 +12,7 @@ export type UserMenuUser = {
   email: string;
 };
 
-export function UserMenu({ user, canLinkIdentity = false }: { user: UserMenuUser; canLinkIdentity?: boolean }) {
+export function UserMenu({ user }: { user: UserMenuUser }) {
   const router = useRouter();
   const { locale } = useUiPreferences();
   const messages = resolveLocaleMessages(locale).shell;
@@ -86,10 +87,7 @@ export function UserMenu({ user, canLinkIdentity = false }: { user: UserMenuUser
           <p className="truncate text-sm text-[var(--text-tertiary)]">{user.email}</p>
           <div className="user-menu-panel__options" aria-label={messages.userMenuLabel}>
             <button type="button" role="menuitem" disabled className="user-menu-panel__option"><UserCircle size={20} aria-hidden="true" /><span>{messages.userMenuProfile}</span><small>{messages.userMenuUnavailable}</small></button>
-            <button type="button" role="menuitem" disabled className="user-menu-panel__option"><Settings size={20} aria-hidden="true" /><span>{messages.userMenuSettings}</span><small>{messages.userMenuUnavailable}</small></button>
-            {canLinkIdentity ? (
-              <a role="menuitem" href="/api/auth/anclora-identity/login?intent=link" className="user-menu-panel__option" data-testid="identity-link"><ShieldCheck size={20} aria-hidden="true" /><span>{messages.userMenuLinkIdentity}</span></a>
-            ) : null}
+            <Link href="/settings" role="menuitem" onClick={() => setOpen(false)} className="user-menu-panel__option" data-testid="user-menu-settings"><Settings size={20} aria-hidden="true" /><span>{messages.userMenuSettings}</span></Link>
           </div>
           <button
             type="button"
