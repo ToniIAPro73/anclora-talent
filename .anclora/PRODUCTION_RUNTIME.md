@@ -374,6 +374,13 @@ CREATE_FEATURE_BRANCH=false
 PROMOTION_ORDER=development->staging->production->main
 ```
 
+## Anclora Identity (Pattern A, D-2026-0067)
+
+- Sign-in with `ANCLORA_IDENTITY_ENABLED=true`: «Continuar con Anclora Identity» first, local access kept below (existing local users keep their projects); incidents appear as `StatusFlag`; local sign-up redirects to Identity registration.
+- An Identity email that matches a local account is never linked automatically (`email_in_use`): the user signs in locally and links from the user menu («Vincular Anclora Identity», `/api/auth/anclora-identity/login?intent=link`, bound to the session user). A subject linked to another user is refused.
+- Sign-out ends the local session and Identity's (`identityLogoutUrl` from `/api/auth/logout`).
+- Production E2E with an Identity QA account is **blocked** (2026-12-19): no dedicated Talent QA identity exists in Identity (no reachable mailbox) and `e2e.auth@anclora-talent.test` is absent from the production database (login 401). Do not create access by SQL or reuse another product's QA identity; provision a dedicated one first.
+
 <!-- ANCLORA-AOS:START -->
 ANCLORA_AOS_AUTHORITY=anclora-governance
 Canonical rules: [AOS Adoption Standard](../../anclora-governance/standards/AOS_ADOPTION_STANDARD.md). Repository-specific facts remain in this repository's `.anclora/` contracts.
