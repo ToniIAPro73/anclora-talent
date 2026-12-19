@@ -61,7 +61,9 @@ export async function POST(request: NextRequest) {
   let rawToken: string | null = null;
   try {
     const user = await findUserByEmail(email);
-    if (!user || !user.passwordHash) {
+    // An account created through Anclora Identity has no password yet: recovery is also how it sets its first one
+    // (Settings → Access methods). The link goes only to the account's own address.
+    if (!user) {
       console.info('[auth-recovery] request completed', { requestId, outcome: 'accepted' });
       return NextResponse.json(ACCEPTED_RESPONSE, { status: 202 });
     }

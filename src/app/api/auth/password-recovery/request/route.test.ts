@@ -97,6 +97,16 @@ describe('POST /api/auth/password-recovery/request', () => {
     expect(findUserMock).not.toHaveBeenCalled();
   });
 
+  test('sends the recovery e-mail to an Identity-created account that has no password yet', async () => {
+    findUserMock.mockResolvedValue({ id: 'user-2', email: 'identity@example.com', fullName: 'Identity Only', passwordHash: null });
+    const { POST } = await import('./route');
+
+    const response = await POST(buildRequest({ email: 'identity@example.com' }));
+
+    expect(response.status).toBe(202);
+    expect(sendEmailMock).toHaveBeenCalledTimes(1);
+  });
+
   test('invalidates a token and preserves enumeration-safe response when delivery fails', async () => {
     findUserMock.mockResolvedValue({
       id: 'user-1',

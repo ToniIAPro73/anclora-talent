@@ -9,7 +9,7 @@ import { resolveLocaleMessages } from '@/lib/i18n/messages';
 import { AccessMethodsCard } from './AccessMethodsCard';
 
 const copy = resolveLocaleMessages('es').settings;
-const base = { enabled: true, identityLinked: false, identityEmail: null, hasPassword: false, canUnlinkIdentity: false };
+const base = { enabled: true, identityLinked: false, identityEmail: null as string | null, hasPassword: false, canUnlinkIdentity: false };
 
 function mockMethods(methods: Partial<typeof base>) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ...base, ...methods }) }));
